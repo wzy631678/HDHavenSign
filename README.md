@@ -14,6 +14,7 @@
 ## 为什么采用 OPENAPI 而不是账号密码直登
 
 栖影网页登录已启用两层防护：
+
 1. **Cloudflare Turnstile 人机验证**（`/api/auth/login` 需 `turnstile_token`）；
 2. **ECDSA P-256 设备证明**（浏览器 WebCrypto 生成密钥对存 IndexedDB，`/api/auth/login` 带 `X-HDH-Device-Key`，其它 `/api/` 请求带 `X-HDH-Proof` 签名）。
 
@@ -33,10 +34,10 @@
 
 ## 接口对应
 
-| 功能 | 接口 |
-|---|---|
-| 账户信息 | `GET /api/openapi/v1/me` |
-| 每日签到 | `POST /api/openapi/v1/checkin` |
+| 功能   | 接口                                    |
+| ---- | ------------------------------------- |
+| 账户信息 | `GET /api/openapi/v1/me`              |
+| 每日签到 | `POST /api/openapi/v1/checkin`        |
 | 赌狗签到 | `POST /api/openapi/v1/checkin/gamble` |
 
 签到响应 `data` 字段：`already_checked_in`、`points`（签到后余额）、`earned`（本次得分）、`base`、`checkin_streak`、`mode`、`outcome`、`multiplier`。重复调用返回 `already_checked_in: true`，不会重复发放积分。
@@ -45,7 +46,12 @@
 
 ### 方式一：插件市场添加本仓库（推荐）
 
-MoviePilot → 插件市场 → 仓库 → 添加 `https://github.com/wzy631678/HDHavenSign`，刷新后搜索「栖影签到（HDHaven）」安装。
+插件 ID 为 `WzyHdHavenSign`（刻意不用 `HDHavenSign`：MoviePilot 市场按 ID 小写去重并只保留高版本，与第三方仓库已有的同名栖影插件会冲突，导致本插件在市场上不可见）。
+
+- **合集仓库（推荐）**：MoviePilot → 插件市场 → 仓库保持或添加 `https://github.com/wzy631678/MoviePilot-Plugins` → 刷新后搜索「栖影签到（HDHaven）」安装
+- **独立仓库**：插件市场添加 `https://github.com/wzy631678/HDHavenSign`，同样搜索「栖影签到（HDHaven）」
+
+若刷新后仍看不到，在插件市场点「刷新」触发强制刷新索引，或重启 MoviePilot 清缓存。
 
 ### 方式二：本地安装
 
@@ -53,17 +59,17 @@ MoviePilot → 插件市场 → 仓库 → 添加 `https://github.com/wzy631678/
 
 ## 配置说明
 
-| 配置项 | 说明 |
-|---|---|
-| 启用插件 | 总开关，开启后才按 Cron 自动签到 |
-| 应用凭证（hda_...） | OPENAPI 应用凭证 |
-| 用户授权 Token（hdt_...） | OAuth 授权换取的长期 Token |
-| 站点地址 | 默认 `https://hdhaven.com` |
-| 签到模式 | `daily` 每日签到（推荐）/ `gamble` 赌狗签到（可能扣分） |
-| 定时表达式 | 默认 `30 8 * * *`（每天 08:30） |
-| 失败重试次数 / 间隔 | 默认 2 次 / 10 分钟；授权错误不重试 |
-| 自定义代理 / 使用系统代理 | 二选一，部署环境无法直连站点时配置 |
-| 保存后立即运行一次 | 保存后马上验证授权与签到链路 |
+| 配置项                  | 说明                                    |
+| -------------------- | ------------------------------------- |
+| 启用插件                 | 总开关，开启后才按 Cron 自动签到                   |
+| 应用凭证（hda\_...）       | OPENAPI 应用凭证                          |
+| 用户授权 Token（hdt\_...） | OAuth 授权换取的长期 Token                   |
+| 站点地址                 | 默认 `https://hdhaven.com`              |
+| 签到模式                 | `daily` 每日签到（推荐）/ `gamble` 赌狗签到（可能扣分） |
+| 定时表达式                | 默认 `30 8 * * *`（每天 08:30）             |
+| 失败重试次数 / 间隔          | 默认 2 次 / 10 分钟；授权错误不重试                |
+| 自定义代理 / 使用系统代理       | 二选一，部署环境无法直连站点时配置                     |
+| 保存后立即运行一次            | 保存后马上验证授权与签到链路                        |
 
 插件还提供 `/hdh_sign` 命令与 `/signin`、`/account`、`/workbench` API。
 
